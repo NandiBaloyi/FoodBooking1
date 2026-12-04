@@ -1,0 +1,283 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* SAS Studio helper macros used by the generated IMPORT code */
+5          %macro web_drop_table(t); %mend;
+6          %macro web_open_table(t); %mend;
+7
+8          /* sample food_booking.csv, written next to the script */
+9          filename mkcsv "./food_booking.csv";
+NOTE: Fileref MKCSV assigned to ./food_booking.csv.
+10         data _null_;
+11           file mkcsv;
+12           put "Order_Number,Item_Name,Order_Time,Quantity,Years";
+13           put "16105,Plain Rice,12:15,2,2015";
+14           put "16106,Bottle Coke,12:20,1,2015";
+15           put "16106,Chicken Curry,12:20,3,2015";
+16           put "16107,Plain Rice,13:05,51,2016";
+17           put "16108,Fish Fillet,18:40,32,2015";
+18           put "16109,Bottle Coke,19:10,12,2016";
+19           put "16110,Chicken Curry,19:30,2,2017";
+20           put "16111,Veg Burger,20:00,4,2015";
+21         run;
+NOTE: DATA _null_
+
+NOTE: Writing to fileref mkcsv (/tmp/work/r_5d33385342424e07b286a96a3786d7a6/food_booking.csv)
+
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+22         filename mkcsv clear;
+NOTE: Fileref MKCSV cleared.
+23
+24         /* Generated Code (IMPORT) */
+25         /* Source File: food_booking.csv */
+26         /* Source Path: /home/u62791621/Myfiles */
+27         /* Code generated on: 05/12/2022 13:41 */
+28
+29         %web_drop_table(WORK.IMPORT);
+30
+31
+32         FILENAME REFFILE './food_booking.csv';
+NOTE: Fileref REFFILE assigned to ./food_booking.csv.
+33
+34         PROC IMPORT DATAFILE=REFFILE
+35         	DBMS=CSV
+36         	OUT=WORK.IMPORT;
+37         	GETNAMES=YES;
+38         RUN;
+NOTE: PROC IMPORT datafile=REFFILE out=WORK.IMPORT
+
+8 rows created in WORK.IMPORT from REFFILE.
+NOTE: WORK.IMPORT data set was successfully created.
+39
+40         PROC CONTENTS DATA=WORK.IMPORT; RUN;
+NOTE: PROC CONTENTS data=WORK.IMPORT
+
+41
+42
+43         %web_open_table(WORK.IMPORT);
+44
+45         Data FoodBooking; *Renaming data to/;
+46         	set import; * old dataset name/;
+47         run;
+NOTE: DATA WORK.FOODBOOKING
+
+
+NOTE: There were 8 observations read from the data set WORK.IMPORT.
+NOTE: The data set WORK.FOODBOOKING has 8 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+48
+49         * Assigning  Libref ;
+50         libname Myfiles ".";
+NOTE: Library MYFILES assigned path=..
+51
+52         *Save it as a sas document in my folder/;
+53         Data Myfiles.FoodBooking; *moving data to/;
+54         	set FoodBooking; * old dataset name/;
+55         run;
+NOTE: DATA MYFILES.FOODBOOKING
+
+
+NOTE: There were 8 observations read from the data set WORK.FOODBOOKING.
+NOTE: The data set MYFILES.FOODBOOKING has 8 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+56
+57         *Time Formatting /;
+58         data  NewFoodBooking;
+59          set Myfiles.FoodBooking;
+60          format Order_Time hhmm.;
+61         Run;
+NOTE: DATA WORK.NEWFOODBOOKING
+
+
+NOTE: There were 8 observations read from the data set MYFILES.FOODBOOKING.
+NOTE: The data set WORK.NEWFOODBOOKING has 8 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+62
+63         *Renaming My dataset after Formating and saving it to my folder;
+64         Data Myfiles.NewFoodBooking; *moving data to/;
+65         	set NewFoodBooking; * old dataset name/;
+66         run;
+NOTE: DATA MYFILES.NEWFOODBOOKING
+
+
+NOTE: There were 8 observations read from the data set WORK.NEWFOODBOOKING.
+NOTE: The data set MYFILES.NEWFOODBOOKING has 8 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+67
+68         *Number of Unique Variables;
+69         proc sql;
+70         select count(distinct Item_Name) as NumOfItems
+71         from myfiles.newfoodbooking;
+72         run;
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+73
+74         proc sql;
+75         select count(distinct Order_Number) as NumOfOrderNo
+76         from myfiles.newfoodbooking;
+77         run;
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+78
+79         *Checking for unique items;
+80         proc freq data = myfiles.newfoodbooking;
+81         table Item_Name;
+82         run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+83
+84         *Search for Order Number 16106 Items ;
+85         proc print data = NewFoodBooking;
+86         where Order_Number = 16106;
+87         run;
+NOTE: PROC PRINT data=WORK.NEWFOODBOOKING
+
+
+NOTE: There were 2 observations read from the data set WORK.NEWFOODBOOKING.
+      WHERE Order_Number=16106;
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+88
+89         *Printing Bottle Coke Item;
+90         Proc print data = NewFoodBooking;
+91         where Item_Name = 'Bottle Coke';
+92         run;
+NOTE: PROC PRINT data=WORK.NEWFOODBOOKING
+
+
+NOTE: There were 2 observations read from the data set WORK.NEWFOODBOOKING.
+      WHERE Item_Name='Bottle Coke';
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+93
+94         *Deleting Bottle Coke Item/s;
+95         data DeleteItem;
+96          set Myfiles.newfoodbooking;
+97          if  Item_Name= 'Bottle Coke' THEN DELETE;
+98          run;
+NOTE: DATA WORK.DELETEITEM
+
+
+NOTE: There were 8 observations read from the data set MYFILES.NEWFOODBOOKING.
+NOTE: The data set WORK.DELETEITEM has 6 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+99
+100         *Updating;
+101        data UpdatingM;
+102           set  Myfiles.newfoodbooking;
+103           if Item_Name = 'Plain Rice' then Item_Name = 'Rice';
+104        run;
+NOTE: DATA WORK.UPDATINGM
+
+
+NOTE: There were 8 observations read from the data set MYFILES.NEWFOODBOOKING.
+NOTE: The data set WORK.UPDATINGM has 8 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+105
+106        data test;
+107        set Myfiles.newfoodbooking;
+108
+109        *Cheching items that starting with chicken /;
+110        data checking;
+NOTE: DATA WORK.TEST
+
+
+NOTE: There were 8 observations read from the data set MYFILES.NEWFOODBOOKING.
+NOTE: The data set WORK.TEST has 8 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+111        set myfiles.newfoodbooking;
+112        Orders15=prxmatch("/^v/",Year);
+113        run;
+NOTE: DATA WORK.CHECKING
+
+NOTE: Variable Year is uninitialized.
+NOTE: Numeric values have been converted to character values at the places given by: (Line):(Column).
+      112:26
+
+NOTE: There were 8 observations read from the data set MYFILES.NEWFOODBOOKING.
+NOTE: The data set WORK.CHECKING has 8 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+114
+115        *Orders made in 2015;
+116        data Year2015;
+117         set myfiles.newfoodbooking;
+118         where Years = 2015;
+119         run;
+NOTE: DATA WORK.YEAR2015
+
+
+NOTE: There were 5 observations read from the data set MYFILES.NEWFOODBOOKING.
+      WHERE Years=2015;
+NOTE: The data set WORK.YEAR2015 has 5 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+120
+121        *Items bought in bulks/;
+122        data ItemsBought;
+123        set myfiles.newfoodbooking;
+124        where quantity > 10;
+125        run;
+NOTE: DATA WORK.ITEMSBOUGHT
+
+
+NOTE: There were 3 observations read from the data set MYFILES.NEWFOODBOOKING.
+      WHERE quantity>10;
+NOTE: The data set WORK.ITEMSBOUGHT has 3 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+126
+127        *Which Items where bought in 50/;
+128        data ItemsBought50;
+129        set myfiles.newfoodbooking;
+130        where quantity = 51;
+131        run;
+NOTE: DATA WORK.ITEMSBOUGHT50
+
+
+NOTE: There were 1 observations read from the data set MYFILES.NEWFOODBOOKING.
+      WHERE quantity=51;
+NOTE: The data set WORK.ITEMSBOUGHT50 has 1 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+132
+133        *Quantity 32 ;
+134        data ItemsBought50;
+135        set myfiles.newfoodbooking;
+136        where quantity = 32;
+137        run;
+NOTE: DATA WORK.ITEMSBOUGHT50
+
+
+NOTE: There were 1 observations read from the data set MYFILES.NEWFOODBOOKING.
+      WHERE quantity=32;
+NOTE: The data set WORK.ITEMSBOUGHT50 has 1 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+138
